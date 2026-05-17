@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Streak Matrix Dashboard</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        :root {
+            --bg-color: #080b10;
+            --card-bg: rgba(22, 27, 34, 0.7);
+            --border-color: #21262d;
+            --electric-blue: #00d2ff;
+            --neon-glow: #0066ff;
+            --neon-pink: #ff007f;
+            --text-main: #f0f6fc;
+            --text-muted: #8b949e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+        /* Delete Button Styling */
+        .delete-btn {
+                        position: absolute;
+                        top: 8px;
+                        right: 8px;
+                        background: transparent;
+                        border: none;
+                        color: var(--text-muted);
+                        font-size: 1rem;
+                        cursor: pointer;
+                        opacity: 0; /* Hidden by default */
+                        transition: all 0.2s ease;
+                        z-index: 10;
+                        width: 20px;
+                        height: 20px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        border-radius: 50%;
+    }
+
+/* Reveal the delete button only when hovering over the card */
+        .streak-card:hover .delete-btn {
+                 opacity: 1;
+        }
+
+        .delete-btn:hover {
+            color: var(--neon-pink);
+            background: rgba(255, 0, 127, 0.1);
+            transform: scale(1.2);
+            }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                linear-gradient(rgba(0, 210, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 210, 255, 0.02) 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            padding: 2rem 1rem;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 800px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        header h1 {
+            font-size: 2.8rem;
+            letter-spacing: 4px;
+            color: var(--text-main);
+            font-weight: 800;
+        }
+
+        header h1 span {
+            color: var(--electric-blue);
+            text-shadow: 0 0 15px var(--neon-glow), 0 0 30px rgba(0, 102, 255, 0.5);
+            animation: pulseGlow 3s infinite alternate;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-top: 0.5rem;
+            letter-spacing: 1px;
+        }
+
+        #category-form {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 3rem;
+            background: rgba(22, 27, 34, 0.4);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 12px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        #category-emoji {
+            width: 60px;
+            text-align: center;
+            font-size: 1.4rem;
+        }
+
+        #category-name {
+            flex-grow: 1;
+        }
+
+        input {
+            background: rgba(13, 17, 23, 0.8);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            border-color: var(--electric-blue);
+            box-shadow: 0 0 15px rgba(0, 210, 255, 0.4);
+            background: rgba(13, 17, 23, 0.95);
+        }
+
+        #add-btn {
+            background: linear-gradient(135deg, var(--electric-blue), var(--neon-glow));
+            color: white;
+            border: none;
+            padding: 0 24px;
+            border-radius: 10px;
+            font-size: 1.6rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        #add-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px var(--electric-blue);
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+            gap: 22px;
+        }
+
+        .streak-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 20px;
+            aspect-ratio: 1 / 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 1.4rem;
+            position: relative;
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            overflow: hidden;
+        }
+
+        .streak-card::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            left: -20px;
+            width: 70px;
+            height: 70px;
+            background: rgba(0, 210, 255, 0.03);
+            border-radius: 50%;
+            filter: blur(15px);
+            transition: 0.4s;
+        }
+
+        .streak-card:hover {
+            border-color: rgba(0, 210, 255, 0.3);
+            transform: translateY(-6px) scale(1.02);
+            box-shadow: 0 12px 24px rgba(0, 102, 255, 0.15);
+            background: rgba(22, 27, 34, 0.85);
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            z-index: 1;
+        }
+
+        .card-emoji {
+            font-size: 2rem;
+            filter: drop-shadow(0 0 8px rgba(255,255,255,0.1));
+            transition: transform 0.3s ease;
+        }
+
+        .streak-card:hover .card-emoji {
+            transform: scale(1.15) rotate(5deg);
+        }
+
+        .streak-counter {
+            text-align: right;
+        }
+
+        .streak-number {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--electric-blue);
+            text-shadow: 0 0 8px rgba(0, 210, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .streak-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-top: auto;
+            margin-bottom: 0.6rem;
+            letter-spacing: 0.5px;
+            z-index: 1;
+        }
+
+        .checkbox-container {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            z-index: 1;
+        }
+
+        .circular-checkbox {
+            width: 32px;
+            height: 32px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.2);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.3);
+        }
+
+        .circular-checkbox::after {
+            content: "✓";
+            color: transparent;
+            font-size: 1rem;
+            font-weight: bold;
+            transform: scale(0.5);
+            transition: all 0.2s ease;
+        }
+
+        .circular-checkbox:hover {
+            border-color: var(--electric-blue);
+            box-shadow: 0 0 10px rgba(0, 210, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        .streak-card.completed {
+            border-color: rgba(0, 210, 255, 0.6);
+            background: linear-gradient(145deg, rgba(22, 27, 34, 0.9), rgba(10, 37, 64, 0.4));
+            box-shadow: 0 0 25px rgba(0, 210, 255, 0.25);
+            animation: cardPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.2);
+        }
+
+        .streak-card.completed::before {
+            background: rgba(0, 210, 255, 0.15);
+            width: 90px;
+            height: 90px;
+        }
+
+        .streak-card.completed .circular-checkbox {
+            background: linear-gradient(135deg, var(--electric-blue), var(--neon-glow));
+            border-color: var(--electric-blue);
+            box-shadow: 0 0 15px var(--electric-blue), inset 0 0 5px rgba(255,255,255,0.5);
+            transform: scale(1.1);
+        }
+
+        .streak-card.completed .circular-checkbox::after {
+            color: #000814;
+            transform: scale(1);
+        }
+
+        .streak-card.high-streak .streak-number {
+            color: var(--neon-pink);
+            text-shadow: 0 0 12px var(--neon-pink), 0 0 20px rgba(255, 0, 127, 0.4);
+        }
+        .streak-card.high-streak.completed {
+            border-color: rgba(255, 0, 127, 0.5);
+            box-shadow: 0 0 25px rgba(255, 0, 127, 0.2);
+        }
+        .streak-card.high-streak .circular-checkbox {
+            background: linear-gradient(135deg, var(--neon-pink), #b00056) !important;
+            border-color: var(--neon-pink) !important;
+            box-shadow: 0 0 15px var(--neon-pink) !important;
+        }
+
+        .achievements-section {
+            margin-top: 4rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .achievements-section h2 {
+            font-size: 1.4rem;
+            letter-spacing: 3px;
+            margin-bottom: 1.5rem;
+            color: var(--text-main);
+            font-weight: 700;
+        }
+
+        .achievements-section h2 span {
+            color: var(--electric-blue);
+            text-shadow: 0 0 10px var(--neon-glow);
+        }
+
+        .badges-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        .badge-card {
+            background: rgba(22, 27, 34, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.02);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 16px;
+            transition: all 0.4s ease;
+        }
+
+        .badge-card.locked {
+            filter: grayscale(1) opacity(0.4);
+        }
+
+        .badge-emoji {
+            font-size: 2rem;
+        }
+
+        .badge-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .badge-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text-main);
+        }
+
+        .badge-desc {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .badge-card.unlocked.bronze {
+            border-color: #cd7f32;
+            box-shadow: 0 0 10px rgba(205, 127, 50, 0.15);
+            background: linear-gradient(145deg, rgba(22, 27, 34, 0.6), rgba(205, 127, 50, 0.05));
+        }
+
+        .badge-card.unlocked.silver {
+            border-color: #b0b5bc;
+            box-shadow: 0 0 12px rgba(176, 181, 188, 0.2);
+            background: linear-gradient(145deg, rgba(22, 27, 34, 0.6), rgba(176, 181, 188, 0.05));
+        }
+
+        .badge-card.unlocked.gold {
+            border-color: #ffd700;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.25);
+            background: linear-gradient(145deg, rgba(22, 27, 34, 0.6), rgba(255, 215, 0, 0.05));
+        }
+
+        .badge-card.unlocked.cyber {
+            border-color: var(--neon-pink);
+            box-shadow: 0 0 18px rgba(255, 0, 127, 0.3);
+            background: linear-gradient(145deg, rgba(22, 27, 34, 0.6), rgba(255, 0, 127, 0.08));
+        }
+
+        #achievement-toast {
+            position: fixed;
+            top: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #00d2ff, #0066ff);
+            color: #000814;
+            padding: 14px 28px;
+            border-radius: 30px;
+            font-weight: 600;
+            box-shadow: 0 10px 30px rgba(0, 210, 255, 0.4);
+            z-index: 9999;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.25);
+            pointer-events: none;
+            letter-spacing: 0.5px;
+        }
+
+        #achievement-toast span {
+            font-size: 1.3rem;
+            vertical-align: middle;
+            margin-right: 6px;
+        }
+
+        .toast-hidden {
+            opacity: 0;
+            top: -50px !important;
+        }
+
+        .toast-visible {
+            opacity: 1;
+            top: 25px !important;
+            animation: bounceAlert 0.4s ease;
+        }
+
+        @keyframes cardPop {
+            0% { transform: scale(0.95); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes pulseGlow {
+            0% { text-shadow: 0 0 10px var(--neon-glow); }
+            100% { text-shadow: 0 0 20px var(--electric-blue), 0 0 30px var(--neon-glow); }
+        }
+
+        @keyframes bounceAlert {
+            0% { top: -20px; opacity: 0; }
+            70% { top: 30px; }
+            100% { top: 25px; opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="achievement-toast" class="toast-hidden"></div>
+
+    <div class="app-container">
+        <header>
+            <h1>STREAK<span>MATRIX</span></h1>
+            <p>Maintain your daily momentum across categories</p>
+        </header>
+
+        <form id="category-form">
+            <input type="text" id="category-emoji" placeholder="🔥" maxlength="2" required>
+            <input type="text" id="category-name" placeholder="New Category Name (e.g., Coding)" required>
+            <button type="submit" id="add-btn">+</button>
+        </form>
+
+        <main class="grid-container" id="grid-container"></main>
+
+        <section class="achievements-section">
+            <h2>MATRIX<span>ACHIEVEMENTS</span></h2>
+            <div class="badges-grid" id="badges-grid"></div>
+        </section>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js')
+            .then(() => console.log("Service Worker Registered Matrix Engine Active!"))
+            .catch(err => console.log("Service Worker Failed:", err));
+    }
+</script>
+</body>
+</html>

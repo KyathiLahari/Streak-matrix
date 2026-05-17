@@ -1,0 +1,17 @@
+{
+  "short_name": "StreakMatrix",
+  "name": "Streak Matrix Dashboard",
+  "icons": [
+    {
+      "src": "my-icon.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "./index.html",
+  "background_color": "#080b10",
+  "theme_color": "#00d2ff",
+  "display": "standalone",
+  "orientation": "portrait"
+}
